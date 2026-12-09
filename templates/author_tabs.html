@@ -1,0 +1,17 @@
+<nav aria-label="Принадлежность авторов" class="actions">
+	<a href="?scope=all&q={{ q|urlencode }}" {% if author_scope == "all" %}aria-current="page" style="font-weight:bold"{% endif %}>
+		Все
+	</a>
+	<a href="?scope=internal&q={{ q|urlencode }}" {% if author_scope == "internal" %}aria-current="page" style="font-weight:bold"{% endif %}>
+		Внутренние
+	</a>
+	<a href="?scope=external&q={{ q|urlencode }}" {% if author_scope == "external" %}aria-current="page" style="font-weight:bold"{% endif %}>
+		Внешние
+	</a>
+	<a href="?scope=unknown&q={{ q|urlencode }}" {% if author_scope == "unknown" %}aria-current="page" style="font-weight:bold"{% endif %}>
+		Не указано
+	</a>
+</nav>
+<small>
+	Принадлежность определяется по текущей организации, а при отсутствии сведений — по аффилиациям в публикациях.
+</small>

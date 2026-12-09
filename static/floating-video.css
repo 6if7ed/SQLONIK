@@ -1,0 +1,107 @@
+#floating-video,
+#open-floating-video {
+	position: fixed;
+	right: 12px;
+	bottom: 12px;
+	z-index: 20;
+	background: #172335;
+	color: white;
+	border: 1px solid #50637a;
+	border-radius: 8px;
+	box-shadow: 0 3px 14px #0004;
+}
+
+#floating-video {
+	box-sizing: border-box;
+	width: min(168px, calc(100vw - 16px));
+	overflow: hidden;
+}
+
+#floating-video[hidden],
+#open-floating-video[hidden] {
+	display: none;
+}
+
+.video-toolbar {
+	display: flex;
+	align-items: stretch;
+	height: 32px;
+}
+
+.video-toolbar button {
+	background: transparent;
+	color: white;
+	border: 0;
+	padding: 0 6px;
+	min-width: 24px;
+	font-size: 18px;
+}
+
+.video-toolbar button:hover,
+.video-toolbar button:focus-visible {
+	background: #35475e;
+}
+
+.video-toolbar button:disabled {
+	opacity: .4;
+}
+
+.video-toolbar .video-handle {
+	flex: 1;
+	text-align: left;
+	cursor: grab;
+	white-space: nowrap;
+	overflow: hidden;
+	touch-action: none;
+	user-select: none;
+}
+
+.video-handle:active {
+	cursor: grabbing;
+}
+
+.video-handle span {
+	font-size: 11px;
+	vertical-align: middle;
+}
+
+.video-toolbar .video-handle {
+	text-overflow: ellipsis;
+}
+
+#floating-video video {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 7/15;
+	object-fit: cover;
+	background: #05080c;
+}
+
+#floating-video .video-seek {
+	display: block;
+	width: calc(100% - 12px);
+	height: 18px;
+	padding: 0;
+	margin: 0 6px;
+	accent-color: #9dcafa;
+	cursor: pointer;
+}
+
+#floating-video .video-error {
+	margin: 0;
+	padding: 6px;
+	font-size: 13px;
+}
+
+#open-floating-video {
+	padding: 8px 12px;
+}
+
+@media print {
+
+	#floating-video,
+	#open-floating-video {
+		display: none !important;
+	}
+}

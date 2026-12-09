@@ -1,0 +1,231 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width,initial-scale=1">
+		<title>{{ title }} · {% if active_role == 'manager' %}Капибарик{% else %}СЛОНИК{% endif %}</title>
+		<link rel="stylesheet" href="{% static 'app.css' %}">
+		<link rel="stylesheet" href="{% static 'beta.css' %}">
+		{% if user.is_authenticated %}
+			<script defer src="{% static 'app.js' %}"></script>
+		{% endif %}
+		<style>
+			@media(max-width:960px) {
+				.workspace .rail .navigation {
+					flex-wrap: wrap;
+					overflow: visible;
+					row-gap: 4px
+				}
+			}
+
+			.catalog-filter .filters .filtergrid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
+				gap: 12px 16px;
+				align-items: end
+			}
+
+			.filtergrid label,
+			.filtergrid input,
+			.filtergrid select {
+				min-width: 0;
+				width: 100%;
+				margin: 0
+			}
+
+			.catalog-filter .filters summary {
+				font-weight: 600;
+				cursor: pointer
+			}
+
+			.catalog-filter .filters p {
+				font-size: 14px;
+				color: #526873;
+				margin: 10px 0
+			}
+
+			.catalog-filter .filteractions {
+				align-items: center;
+				margin-top: 16px;
+				gap: 16px
+			}
+
+			.catalog-filter .filters .filteractions a {
+				font-size: 14px
+			}
+
+			.catalog-filter .filters .warn {
+				color: #a52e1b
+			}
+
+			.catalog-filter .filters {
+				min-width: 0
+			}
+		</style>
+	</head>
+	<body class="{% if user.is_authenticated %}workspace{% else %}guest{% endif %}">
+		<a href="#main" class="skip">Перейти к содержимому</a>
+		<aside class="rail">
+			<a
+				class="brand"
+				href="/"
+				title="Система логической организации научных исследований и каталогизации"
+			>
+				{% if active_role == 'manager' %}
+					<img class="brand-animal" src="{% static 'capybara.svg' %}" alt="">
+					<b>Капибарик</b>
+				{% else %}
+					<i class="brand-elephant" aria-hidden="true">
+					</i>
+					<b>СЛОНИК</b>
+				{% endif %}
+			</a>
+			{% if user.is_authenticated %}
+				<nav class="navigation" aria-label="Основная навигация">
+					<a
+						href="/tables/publication/"
+						{% if meta.name == 'publication' and not request.GET.mine or request.path == '/tables/publication/new/' %}aria-current="page"{% endif %}
+					>
+						Публикации
+					</a>
+					<a href="/tables/publication/?mine=1" {% if mine %}aria-current="page"{% endif %}>
+						Мои публикации
+					</a>
+					<a href="/tables/author/" {% if meta.name == 'author' %}aria-current="page"{% endif %}>
+						Авторы
+					</a>
+					{% if active_role == 'admin' or active_role == 'manager' %}
+						<a href="/tables/" {% if mode == 'directory' %}aria-current="page"{% endif %}>
+							Таблицы и справочники
+						</a>
+						<a href="/reports/" {% if mode == 'report' %}aria-current="page"{% endif %}>
+							Сводка
+						</a>
+						<a
+							href="/reports/build/"
+							{% if '/reports/' in request.path and mode != 'report' %}aria-current="page"{% endif %}
+						>
+							Отчёты
+						</a>
+					{% endif %}
+					{% if active_role == 'admin' %}
+						<a
+							href="/accounts/"
+							{% if '/accounts/' in request.path %}aria-current="page"{% endif %}
+						>
+							Пользователи
+						</a>
+						<a href="/activity/" {% if mode == 'activity' %}aria-current="page"{% endif %}>
+							Журнал действий
+						</a>
+					{% endif %}
+				</nav>
+			{% endif %}
+			<span class="rail-domain">sqlonik.ru</span>
+		</aside>
+		<div class="surface">
+			{% if user.is_authenticated %}
+				<header class="topline">
+					<span>
+						{% if active_role == 'manager' %}
+							Кабинет начальника центра
+						{% else %}
+							Система научных публикаций
+						{% endif %}
+					</span>
+					<details class="profile">
+						<summary>
+							<span class="initial">
+								{{ user.username|first|upper }}
+							</span>
+							{{ user.username }}
+							<small>
+								{{ role_name }}
+							</small>
+						</summary>
+						<div class="profile-body">
+							<p>
+								Учётная запись № {{ user.pk }}
+								{% if profile.author_id %}
+									·
+									<a href="/tables/author/{{ profile.author_id }}/">
+										Автор № {{ profile.author_id }}
+									</a>
+								{% endif %}
+							</p>
+							{% if roles|length > 1 %}
+								<form action="/role/" method="post">
+									{% csrf_token %}
+									<label for="role">
+										Режим работы
+									</label>
+									<select id="role" name="role">
+										{% for value,label in roles %}
+											<option
+												value="{{ value }}"
+												{% if value == active_role %}selected{% endif %}
+											>
+												{{ label }}
+											</option>
+										{% endfor %}
+									</select>
+									<button>
+										Переключить
+									</button>
+								</form>
+							{% endif %}
+							<form action="/logout/" method="post">
+								{% csrf_token %}
+								<button>
+									Выйти
+								</button>
+							</form>
+						</div>
+					</details>
+				</header>
+			{% endif %}
+			<main id="main">
+				{% if mode != 'login' %}
+					{% if meta and mode != 'catalog' %}
+						<div class="crumb">
+							{% if active_role == 'admin' or active_role == 'manager' %}
+								<a href="/tables/">
+									Справочники
+								</a>
+								/
+							{% endif %}
+							<a href="/tables/{{ meta.name }}/">
+								{{ meta.title }}
+							</a>
+							{% if record_key %}
+								/ № {{ record_key }}
+							{% endif %}
+						</div>
+					{% endif %}
+					<div class="heading">
+						<h1>{{ title }}</h1>
+						{% if mode == 'catalog' and can_add %}
+							<a class="primary" href="/tables/publication/new/{% if request.GET.field == 'publication_id' %}?publication_id={{ request.GET.value }}{% endif %}">
+								+ Добавить публикацию
+							</a>
+						{% endif %}
+					</div>
+				{% endif %}
+				{% for message in messages %}
+					<p role="status" class="message">
+						{{ message }}
+					</p>
+				{% endfor %}
+				{% block content %}
+				{% endblock %}
+			</main>
+			<footer>
+				Система логической организации научных исследований и каталогизации
+			</footer>
+		</div>
+		{% if user.is_authenticated and video_available %}
+			{% include 'floating_video.html' %}
+		{% endif %}
+	</body>
+</html>

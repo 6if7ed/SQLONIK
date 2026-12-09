@@ -1,0 +1,19 @@
+<h2>{{ title }} — новая запись</h2>
+{% if table == 'author' %}
+	<p>
+		Одинаковые ФИО допустимы. Создавайте новую запись, только если это другой человек: у него будет отдельный ID.
+	</p>
+{% endif %}
+<form method="post" action="/quick-create/{{ table }}/" data-quick-form>
+	{% csrf_token %}
+	{% include 'fields.html' with fields=form %}
+	<p role="alert" data-quick-error>
+	</p>
+	<div class="actions">
+		<button type="submit">Создать и выбрать</button>
+		<button type="button" data-close-dialog>Отмена</button>
+	</div>
+	<small>
+		Запись сохранится в справочнике. Публикация сохраняется отдельно кнопкой внизу основной формы.
+	</small>
+</form>

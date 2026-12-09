@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: sqlonik
+      POSTGRES_USER: sqlonik
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sqlonik -d sqlonik"]
+      interval: 3s
+      timeout: 5s
+      retries: 25
+  web:
+    build: .
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: sqlonik
+      PGUSER: sqlonik
+      PGPASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+    command: ["sh", "-c", "python manage.py init_registry && exec waitress-serve --listen=0.0.0.0:8000 --threads=8 config.wsgi:application"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - pdfs:/app/private-pdfs
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pgdata:
+  pdfs:

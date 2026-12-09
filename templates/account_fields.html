@@ -1,0 +1,21 @@
+<p>
+	Права администратора не требуют записи в справочнике авторов. Для роли «Автор» выберите человека или создайте его ниже.
+</p>
+{% for field in form %}
+	{% if field.name != 'author_id' and field.name != 'create_author' and field.name != 'last_name' and field.name != 'first_name' and field.name != 'middle_name' %}
+		{% include 'account_field.html' %}
+	{% endif %}
+{% endfor %}
+<fieldset data-account-author>
+	<legend>Связь с автором (необязательно для администратора и читателя)</legend>
+	{% include 'account_field.html' with field=form.create_author %}
+	<div data-existing-author>{% include 'account_field.html' with field=form.author_id %}</div>
+	<div data-new-author>
+		<p>
+			Будет создан отдельный автор с собственным ID. Совпадение ФИО не объединяет людей.
+		</p>
+		{% include 'account_field.html' with field=form.last_name %}
+		{% include 'account_field.html' with field=form.first_name %}
+		{% include 'account_field.html' with field=form.middle_name %}
+	</div>
+</fieldset>

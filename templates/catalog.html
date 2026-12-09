@@ -1,0 +1,112 @@
+<form class="catalog-filter" method="get">
+	{% if mine %}
+		<input type="hidden" name="mine" value="1">
+	{% endif %}
+	<div class="search">
+		<label for="catalog-q">Поиск по каталогу</label>
+		<div>
+			<input
+				id="catalog-q"
+				name="q"
+				type="search"
+				value="{{ q }}"
+				placeholder="Название, автор, DOI или язык"
+			>
+			<button>Найти</button>
+		</div>
+	</div>
+	<details class="filters" {% if applied or filter_error %}open{% endif %}>
+		<summary>
+			Фильтр по полю
+			{% if applied %}
+				· {{ applied }}
+			{% endif %}
+		</summary>
+		<p>
+			Заполните одно или несколько полей. Статья должна подходить под все условия. Текст можно вводить частично.
+		</p>
+		{% if filter_error %}
+			<p class="warn" role="alert">{{ filter_error }}</p>
+		{% endif %}
+		{% if request.GET.field and request.GET.value %}
+			<input type="hidden" name="field" value="{{ request.GET.field }}">
+			<input type="hidden" name="value" value="{{ request.GET.value }}">
+			<p>{{ request.GET.field }} = {{ request.GET.value }}</p>
+		{% endif %}
+		<div class="filtergrid">
+			{% for f in catalog_fields %}
+				<label>
+					{{ f.label }}
+					{% if f.choices %}
+						<select name="{{ f.name }}">
+							<option value="">
+								Любое значение
+							</option>
+							{% for value,text in f.choices %}
+								<option value="{{ value }}" {% if f.value == value %}selected{% endif %}>
+									{{ text }}
+								</option>
+							{% endfor %}
+						</select>
+					{% else %}
+						<input name="{{ f.name }}" type="{{ f.type }}" value="{{ f.value }}" {% if f.type == 'number' %}min="1" max="{{ f.max }}"{% else %}maxlength="300"{% endif %} placeholder="{{ f.hint }}">
+					{% endif %}
+				</label>
+			{% endfor %}
+		</div>
+		<div class="filteractions">
+			<button type="submit">Применить фильтры</button>
+			<a href="/tables/publication/?{% if mine %}mine=1&amp;{% endif %}q={{ q|urlencode }}">
+				Сбросить фильтры
+			</a>
+		</div>
+	</details>
+</form>
+<div class="results">
+	<span>
+		Найдено публикаций
+		<strong>{{ count }}</strong>
+	</span>
+	{% if q or applied or request.GET.field %}
+		<a href="/tables/publication/{% if mine %}?mine=1{% endif %}">Сбросить всё</a>
+	{% endif %}
+</div>
+{% if records %}
+	<div class="catalog-list">
+		<div class="catalog-head">
+			<span>Публикация и авторы</span>
+			<span>Год</span>
+		</div>
+		{% for item in records %}
+			<article class="catalog-row">
+				<div>
+					<a class="work-title" href="/tables/publication/{{ item.publication_id }}/">
+						{{ item.title }}
+					</a>
+					{% if item.has_pdf %}
+						<a href="{% url 'read_pdf' item.publication_id %}" target="_blank" rel="noopener">
+							Читать PDF
+						</a>
+					{% endif %}
+					{% if item.authors %}
+						<p>{{ item.authors }}</p>
+					{% endif %}
+				</div>
+				<span class="year">
+					{{ item.publication_year|default_if_none:'—' }}
+				</span>
+			</article>
+		{% endfor %}
+	</div>
+	<div class="pages">
+		{% if previous %}
+			<a href="?{{ query }}&page={{ previous }}">← Назад</a>
+		{% endif %}
+		<span>Страница {{ page_number }}</span>
+		{% if next_page %}
+			<a href="?{{ query }}&page={{ next_page }}">Далее →</a>
+		{% endif %}
+	</div>
+{% else %}
+	<div class="empty">Публикаций по этим условиям пока нет.</div>
+{% endif %}

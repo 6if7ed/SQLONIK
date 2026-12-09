@@ -1,0 +1,42 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'floating-video.css' %}?v=portrait">
+<aside id="floating-video" aria-label="Видеоплеер Subway Surfers">
+	<div class="video-toolbar">
+		<button
+			type="button"
+			class="video-handle"
+			aria-label="Переместить плеер. Используйте стрелки на клавиатуре"
+			title="Перетащите плеер или используйте стрелки"
+		>
+			⠿
+			<span>Subway Surfers</span>
+		</button>
+		<button type="button" data-size="-1" aria-label="Уменьшить плеер" title="Уменьшить">
+			−
+		</button>
+		<button type="button" data-size="1" aria-label="Увеличить плеер" title="Увеличить">
+			+
+		</button>
+		<button type="button" data-fold aria-label="Свернуть плеер" title="Свернуть">
+			⌄
+		</button>
+	</div>
+	<video controls playsinline muted loop preload="none" aria-label="10 hour loop playing Subway Surfers — PlayBeta" data-src="{% static 'media/subway-portrait.mp4' %}">
+	</video>
+	<input
+		class="video-seek"
+		type="range"
+		min="0"
+		max="1"
+		step="1"
+		value="0"
+		disabled
+		aria-label="Перемотка видео"
+	>
+	<p class="video-error" hidden>
+		Не удалось загрузить видео.
+		<button type="button" data-retry>Повторить</button>
+	</p>
+</aside>
+<button id="open-floating-video" type="button" hidden>▶ Видео</button>
+<script defer src="{% static 'floating-video.js' %}?v=portrait"></script>

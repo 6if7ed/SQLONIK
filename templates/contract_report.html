@@ -1,0 +1,143 @@
+{% extends 'page.html' %}
+{% load static %}
+{% block content %}
+	<form method="get">
+		<label for="contract-kind">Форма по образцам 2025 года</label>
+		<select name="kind" id="contract-kind">
+			{% for key,label in choices %}
+				<option value="{{ key }}"{% if key == kind %} selected{% endif %}>
+					{{ label }}
+				</option>
+			{% endfor %}
+		</select>
+		<button>Выбрать форму</button>
+	</form>
+	<h2>{{ spec.title }}</h2>
+	{% if spec.caption %}
+		<p>{{ spec.caption }}</p>
+	{% endif %}
+	{% if spec.notes %}
+		<details>
+			<summary>Условия из образца</summary>
+			{% for note in spec.notes %}
+				<p>{{ note }}</p>
+			{% endfor %}
+		</details>
+	{% endif %}
+	<form method="get">
+		<input type="hidden" name="kind" value="{{ kind }}">
+		{{ search.as_p }}
+		{% if spec.years > 1 %}
+			<p>Период отбора — {{ spec.years }} года, включая отчётный.</p>
+		{% endif %}
+		<button>Найти публикации</button>
+	</form>
+	{% if error %}
+		<p class="errorlist" role="alert">{{ error }}</p>
+	{% endif %}
+	{% if preview %}
+		<h2>Предпросмотр</h2>
+		<p>
+			Проверьте строки и заполните недостающие сведения. Правки в этой таблице попадут только в скачиваемый файл.
+		</p>
+		<form method="post" id="contract-export">
+			{% csrf_token %}
+			<input type="hidden" name="export" value="1">
+			<input type="hidden" name="cells" id="contract-cells">
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							{% for column in spec.headers %}
+								<th scope="col">
+									{{ column }}
+								</th>
+							{% endfor %}
+						</tr>
+					</thead>
+					<tbody>
+						{% for row in preview %}
+							<tr data-publication="{{ row.id }}">
+								{% for value in row.values %}
+									<td>
+										<textarea name="row-{{ row.id }}" rows="3" cols="20" aria-label="Строка {{ forloop.parentloop.counter }}, колонка {{ forloop.counter }}" maxlength="32767">{{ value }}</textarea>
+									</td>
+								{% endfor %}
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+			{% if bulk_export %}
+				<noscript>
+					<p>
+						Для выгрузки большой таблицы включите JavaScript или выберите меньше публикаций.
+					</p>
+				</noscript>
+			{% endif %}
+			<button {% if bulk_export %}disabled{% endif %}>
+				Скачать
+				{% if spec.ext == 'xlsx' %}
+					Excel (.xlsx)
+				{% else %}
+					Word (.docx)
+				{% endif %}
+			</button>
+		</form>
+		<script defer src="{% static 'contract-report.js' %}?v=2"></script>
+	{% elif search.is_bound and not search.errors %}
+		{% if candidates %}
+			<p>Отметьте работы, подходящие для выбранного показателя.</p>
+			<form method="post">
+				{% csrf_token %}
+				<div class="table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>
+									Включить
+								</th>
+								<th>Год</th>
+								<th>
+									Название
+								</th>
+								<th>
+									Авторы
+								</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for item in candidates %}
+								<tr>
+									<td>
+										<input
+											id="pub-{{ item.publication_id }}"
+											type="checkbox"
+											name="publication"
+											value="{{ item.publication_id }}"
+											aria-label="Включить {{ item.title }}"
+										>
+									</td>
+									<td>
+										{{ item.year }}
+									</td>
+									<td>
+										<label for="pub-{{ item.publication_id }}">
+											{{ item.title }}
+										</label>
+									</td>
+									<td>
+										{{ item.authors|default_if_none:'' }}
+									</td>
+								</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+				<button>Сформировать предпросмотр</button>
+			</form>
+		{% else %}
+			<p>По выбранным условиям публикаций нет.</p>
+		{% endif %}
+	{% endif %}
+{% endblock %}

@@ -1,0 +1,348 @@
+* {
+	box-sizing: border-box
+}
+
+body {
+	margin: 0;
+	font: 16px/1.45 Arial, sans-serif;
+	color: #202020;
+	background: white
+}
+
+header,
+nav,
+.account,
+main,
+footer {
+	padding: 14px 24px
+}
+
+header {
+	display: flex;
+	gap: 24px;
+	border-bottom: 1px solid #bbb
+}
+
+header>a {
+	font-weight: bold
+}
+
+nav,
+.account,
+.actions {
+	display: flex;
+	gap: 16px;
+	flex-wrap: wrap;
+	align-items: center
+}
+
+nav,
+.account {
+	border-bottom: 1px solid #ddd
+}
+
+.account {
+	font-size: 14px;
+	background: #f5f5f5
+}
+
+h1 {
+	font-size: 24px;
+	margin: 6px 0 20px
+}
+
+h2 {
+	font-size: 19px
+}
+
+a {
+	color: #154d95
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit
+}
+
+button {
+	padding: 5px 12px;
+	cursor: pointer
+}
+
+input,
+select,
+textarea {
+	padding: 6px;
+	border: 1px solid #888;
+	border-radius: 2px;
+	max-width: 100%
+}
+
+.record-form {
+	max-width: 780px
+}
+
+.field {
+	margin: 0 0 16px
+}
+
+.field>label {
+	display: block;
+	margin-bottom: 4px
+}
+
+.field>input:not([type=checkbox]),
+.field>textarea {
+	width: 100%
+}
+
+.field>select {
+	min-width: 180px
+}
+
+small,
+.field>small {
+	color: #555;
+	font-size: 13px
+}
+
+.field>small {
+	display: block;
+	margin-top: 4px
+}
+
+.errorlist {
+	color: #9c1717
+}
+
+.message {
+	padding: 10px;
+	background: #f2f6ef;
+	border: 1px solid #90a480
+}
+
+.actions {
+	margin: 14px 0
+}
+
+.table-wrap {
+	overflow-x: auto
+}
+
+table {
+	border-collapse: collapse;
+	min-width: 620px;
+	width: 100%;
+	font-size: 14px
+}
+
+td,
+th {
+	border: 1px solid #bbb;
+	padding: 7px;
+	text-align: left;
+	vertical-align: top;
+	max-width: 400px;
+	overflow-wrap: anywhere
+}
+
+th {
+	background: #eee
+}
+
+dl {
+	display: grid;
+	grid-template-columns: 240px minmax(0, 1fr);
+	max-width: 1000px
+}
+
+dt,
+dd {
+	margin: 0;
+	padding: 8px;
+	border-bottom: 1px solid #ddd;
+	overflow-wrap: anywhere
+}
+
+dt {
+	font-weight: bold
+}
+
+.lookup-results button {
+	display: block;
+	width: 100%;
+	text-align: left;
+	margin: 3px 0;
+	background: #f6f6f6;
+	border: 1px solid #bbb
+}
+
+.lookup-selected {
+	font-size: 14px;
+	margin: 5px 0
+}
+
+.authors {
+	border: 1px solid #bbb;
+	padding: 12px;
+	margin: 14px 0
+}
+
+.authors li {
+	margin: 8px 0
+}
+
+.authors li button {
+	font-size: 13px;
+	margin-left: 6px
+}
+
+.lookup-error {
+	color: #9c1717
+}
+
+footer {
+	border-top: 1px solid #ddd;
+	color: #555;
+	font-size: 13px;
+	margin-top: 30px
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+	outline: 3px solid #3a79cb;
+	outline-offset: 2px
+}
+
+@media(max-width:650px) {
+
+	header,
+	nav,
+	.account,
+	main,
+	footer {
+		padding: 12px
+	}
+
+	header {
+		display: block
+	}
+
+	header span {
+		display: block
+	}
+
+	dl {
+		grid-template-columns: 1fr
+	}
+
+	dt {
+		border: 0;
+		padding-bottom: 0
+	}
+
+	.account form {
+		display: flex;
+		gap: 6px
+	}
+}
+
+.publication-form {
+	max-width: 940px
+}
+
+fieldset,
+details {
+	border: 1px solid #bbb;
+	padding: 16px;
+	margin: 16px 0
+}
+
+legend,
+summary {
+	font-weight: bold
+}
+
+summary {
+	cursor: pointer;
+	margin-bottom: 12px
+}
+
+.publication-form>fieldset>.field {
+	max-width: 760px
+}
+
+.publication-form input[type=search] {
+	width: 100%
+}
+
+.create-reference {
+	margin-left: 8px
+}
+
+.author-options {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	flex-wrap: wrap;
+	margin: 8px 0
+}
+
+.author-options input:not([type=checkbox]) {
+	flex: 1;
+	min-width: 230px
+}
+
+.author-options label {
+	font-size: 14px
+}
+
+.quick-dialog {
+	width: min(700px, 95vw);
+	max-height: 90vh;
+	overflow: auto;
+	border: 1px solid #666;
+	padding: 22px
+}
+
+.quick-dialog::backdrop {
+	background: #0005
+}
+
+.quick-dialog .field>input:not([type=checkbox]),
+.quick-dialog textarea {
+	width: 100%
+}
+
+.marked-delete {
+	background: #f7eeee
+}
+
+.marked-delete legend::after {
+	content: " — будет удалена";
+	font-weight: normal
+}
+
+.publication-form ol>li {
+	margin: 16px 0
+}
+
+.publication-form ol>li button {
+	margin-left: 6px
+}
+
+details>fieldset {
+	margin: 10px 0
+}
+
+header {
+	align-items: center
+}
+
+header>a>img {
+	vertical-align: middle
+}

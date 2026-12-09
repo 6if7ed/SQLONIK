@@ -1,0 +1,391 @@
+{% extends 'base.html' %}
+{% block content %}
+	{% if mode == 'login' %}
+		{% include 'login_panel.html' %}
+	{% elif mode == 'catalog' %}
+		{% include 'catalog.html' %}
+	{% else %}
+		{% if form %}
+			<form method="post" class="record-form">
+				{% csrf_token %}
+				{{ form.non_field_errors }}
+				{% if mode == 'account_edit' %}
+					{% include 'account_fields.html' %}
+				{% else %}
+					{% for field in form %}
+						{% if field.is_hidden %}
+							{{ field }}
+							{% if field.name == 'authors' %}
+								<section class="authors">
+									<label for="author-search">
+										Авторы публикации *
+									</label>
+									<p>
+										{{ field.help_text }}
+									</p>
+									<input
+										id="author-search"
+										type="search"
+										placeholder="ФИО или ID автора"
+										autocomplete="off"
+									>
+									<div id="author-results" class="lookup-results">
+									</div>
+									<ol id="selected-authors">
+									</ol>
+									<p>
+										<a href="/tables/author/new/" target="_blank" rel="noopener">
+											Создать автора в новой вкладке
+										</a>
+										, затем найти здесь. Одинаковые ФИО допустимы.
+									</p>
+									{{ field.errors }}
+								</section>
+							{% endif %}
+							{{ field.errors }}
+						{% else %}
+							<div class="field">
+								<label for="{{ field.id_for_label }}">
+									{{ field.label }}
+									{% if field.field.required %}
+										*
+									{% endif %}
+								</label>
+								{{ field }}
+								{% if field.help_text %}
+									<small>
+										{{ field.help_text }}
+									</small>
+								{% endif %}
+								{{ field.errors }}
+							</div>
+						{% endif %}
+					{% endfor %}
+				{% endif %}
+				<div class="actions">
+					<button type="submit">
+						{% if mode == 'login' %}
+							Войти
+						{% else %}
+							Сохранить
+						{% endif %}
+					</button>
+					{% if meta %}
+						<a href="/tables/{{ meta.name }}/{% if record_key %}{{ record_key }}/{% endif %}" {% if record_key %}target="_blank" rel="noopener"{% endif %}>
+							{% if record_key %}
+								Открыть актуальную запись
+							{% else %}
+								К списку
+							{% endif %}
+						</a>
+					{% endif %}
+				</div>
+			</form>
+		{% endif %}
+		{% if mode == 'directory' %}
+			<ul>
+				{% for name,label in table_list %}
+					<li>
+						<a href="/tables/{{ name }}/">
+							{{ label }}
+						</a>
+						<small>{{ name }}</small>
+					</li>
+				{% endfor %}
+			</ul>
+		{% endif %}
+		{% if mode == 'table' %}
+			{% if meta.name == 'author' %}
+				{% include 'author_tabs.html' %}
+			{% endif %}
+			<div class="actions">
+				<form method="get">
+					{% if meta.name == 'author' %}
+						<input type="hidden" name="scope" value="{{ author_scope }}">
+					{% endif %}
+					<input
+						name="q"
+						value="{{ q }}"
+						aria-label="Поиск в таблице"
+						placeholder="Поиск по полям таблицы"
+					>
+					{% if request.GET.mine %}
+						<input type="hidden" name="mine" value="1">
+					{% endif %}
+					<select name="field" aria-label="Поле фильтра">
+						<option value="">
+							Без фильтра
+						</option>
+						{% for col in meta.columns %}
+							{% if col.name != "author_group" %}
+								<option
+									value="{{ col.name }}"
+									{% if request.GET.field == col.name %}selected{% endif %}
+								>
+									{{ col.label }}
+								</option>
+							{% endif %}
+						{% endfor %}
+					</select>
+					<input
+						name="value"
+						value="{{ request.GET.value|default:'' }}"
+						placeholder="Точное значение фильтра"
+						aria-label="Значение фильтра"
+					>
+					<button>Найти</button>
+					<a href="/tables/{{ meta.name }}/">Сбросить</a>
+				</form>
+				{% if can_add %}
+					<a href="/tables/{{ meta.name }}/new/{% if request.GET.field == 'publication_id' %}?publication_id={{ request.GET.value }}{% endif %}">
+						Добавить запись
+					</a>
+				{% endif %}
+			</div>
+			{% if request.GET.mine %}
+				<p>
+					Публикации, где указан ваш ID автора, и публикации, добавленные вашей учётной записью. Редактировать автор может только добавленные им записи.
+				</p>
+			{% endif %}
+			<p>
+				Найдено: {{ count }}
+				{% if request.GET.field %}
+					· Фильтр: {{ request.GET.field }} = {{ request.GET.value }}
+				{% endif %}
+			</p>
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>Запись</th>
+							{% for col in meta.columns %}
+								<th>
+									{{ col.label }}
+								</th>
+							{% endfor %}
+						</tr>
+					</thead>
+					<tbody>
+						{% for row in data %}
+							<tr>
+								<td>
+									<a href="/tables/{{ meta.name }}/{{ row.key }}/">
+										Открыть {{ row.key }}
+									</a>
+								</td>
+								{% for cell in row.cells %}
+									<td>
+										{{ cell }}
+									</td>
+								{% endfor %}
+							</tr>
+						{% empty %}
+							<tr>
+								<td colspan="30">
+									Записей пока нет.
+								</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+			<p>
+				{% if previous %}
+					<a href="?{{ query }}&page={{ previous }}">
+						← Назад
+					</a>
+				{% endif %}
+				Страница {{ page_number }}
+				{% if next_page %}
+					<a href="?{{ query }}&page={{ next_page }}">
+						Далее →
+					</a>
+				{% endif %}
+			</p>
+		{% endif %}
+		{% if mode == 'detail' and meta.name == 'publication' %}
+			{% include 'publication_card.html' %}
+		{% else %}
+			{% if mode == 'detail' %}
+				<div class="actions">
+					<a href="/tables/{{ meta.name }}/">К списку</a>
+					{% if editable %}
+						<a href="/tables/{{ meta.name }}/{{ record_key }}/edit/">
+							Редактировать
+						</a>
+						<a href="/tables/{{ meta.name }}/{{ record_key }}/delete/">
+							Удалить
+						</a>
+					{% endif %}
+				</div>
+				<dl>
+					{% for label,value in fields %}
+						<dt>{{ label }}</dt>
+						<dd>{{ value|linebreaksbr }}</dd>
+					{% endfor %}
+				</dl>
+				{% if authors %}
+					<h2>Авторы в порядке публикации</h2>
+					<ol>
+						{% for a in authors %}
+							<li>
+								<a href="/tables/author/{{ a.author_id }}/">
+									{{ a.last_name }} {{ a.first_name }} {{ a.middle_name|default_if_none:'' }} · ID {{ a.author_id }}
+								</a>
+								{% if a.corresponding %}
+									— ответственный
+								{% endif %}
+							</li>
+						{% endfor %}
+					</ol>
+				{% endif %}
+				{% if links %}
+					<h2>Связанные данные</h2>
+					<ul>
+						{% for name,label,query in links %}
+							<li>
+								<a href="/tables/{{ name }}/?{{ query }}">
+									{{ label }}
+								</a>
+							</li>
+						{% endfor %}
+					</ul>
+				{% endif %}
+			{% endif %}
+		{% endif %}
+		{% if mode == 'delete' %}
+			<p>Удалить «{{ record_label }}» ({{ record_key }})?</p>
+			<p>
+				Связанные данные удаляются или блокируют удаление согласно ограничениям базы.
+			</p>
+			{% if error %}
+				<p role="alert" class="errorlist">{{ error }}</p>
+			{% endif %}
+			<form method="post">
+				{% csrf_token %}
+				<input type="hidden" name="version" value="{{ version }}">
+				<button>Подтвердить удаление</button>
+				<a href="/tables/{{ meta.name }}/{{ record_key }}/">
+					Отмена
+				</a>
+			</form>
+		{% endif %}
+		{% if mode == 'accounts' %}
+			<p>
+				<a href="/accounts/new/">Создать пользователя</a>
+			</p>
+			<p>
+				Связь с автором задаётся по ID, а не по ФИО. ID пользователя остаётся тем же при каждом входе.
+			</p>
+			<table>
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>Логин</th>
+						<th>Права</th>
+						<th>ID автора</th>
+						<th>Активен</th>
+						<th>
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for p in accounts %}
+						<tr>
+							<td>{{ p.user_id }}</td>
+							<td>
+								{{ p.user.username }}
+							</td>
+							<td>
+								{{ p.get_role_display }}
+							</td>
+							<td>
+								{{ p.author_id|default_if_none:'—' }}
+							</td>
+							<td>
+								{{ p.user.is_active|yesno:'Да,Нет' }}
+							</td>
+							<td>
+								<a href="/accounts/{{ p.user_id }}/">
+									Изменить
+								</a>
+							</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		{% endif %}
+		{% if mode == 'activity' %}
+			<p>Последние 300 событий. Пароли в журнал не записываются.</p>
+			<table>
+				<thead>
+					<tr>
+						<th>Дата</th>
+						<th>Пользователь</th>
+						<th>ID</th>
+						<th>Событие</th>
+						<th>Запись</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for e in events %}
+						<tr>
+							<td>
+								{{ e.created_at|date:'d.m.Y H:i:s' }}
+							</td>
+							<td>
+								{{ e.username }}
+							</td>
+							<td>
+								{{ e.user_id|default_if_none:'—' }}
+							</td>
+							<td>{{ e.action }}</td>
+							<td>{{ e.detail }}</td>
+						</tr>
+					{% empty %}
+						<tr>
+							<td colspan="5">
+								Событий пока нет.
+							</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		{% endif %}
+		{% if mode == 'report' %}
+			<p>
+				До 200 последних записей из представления publication_report_data.
+			</p>
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							{% for h in headers %}
+								<th>
+									{{ h }}
+								</th>
+							{% endfor %}
+						</tr>
+					</thead>
+					<tbody>
+						{% for row in report_rows %}
+							<tr>
+								{% for cell in row %}
+									<td>
+										{{ cell|default_if_none:'—' }}
+									</td>
+								{% endfor %}
+							</tr>
+						{% empty %}
+							<tr>
+								<td>
+									Публикаций пока нет.
+								</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		{% endif %}
+	{% endif %}
+{% endblock %}

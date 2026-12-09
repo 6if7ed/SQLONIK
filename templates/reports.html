@@ -1,0 +1,62 @@
+{% extends 'page.html' %}
+{% block content %}
+	<p>
+		<a href="{% url 'contract_report' %}">
+			Эффективный контракт · формы по публикациям
+		</a>
+	</p>
+	<form method="get">
+		<label>
+			Вид отчёта
+			<select name="kind">
+				{% for key,label in choices %}
+					<option value="{{ key }}" {% if key == kind %}selected{% endif %}>
+						{{ label }}
+					</option>
+				{% endfor %}
+			</select>
+		</label>
+		<button>Выбрать</button>
+	</form>
+	<h2>{{ report_title }}</h2>
+	<form method="get">
+		<input type="hidden" name="kind" value="{{ kind }}">
+		<input type="hidden" name="run" value="1">
+		{{ params.as_p }}
+		<button>Сформировать отчёт</button>
+	</form>
+	{% if headers %}
+		<p>
+			Строк в отчёте — {{ records|length }}.
+			<a href="?{{ export_query }}">Скачать Excel (.xlsx)</a>
+		</p>
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr>
+						{% for header in headers %}
+							<th>{{ header }}</th>
+						{% endfor %}
+					</tr>
+				</thead>
+				<tbody>
+					{% for record in records %}
+						<tr>
+							{% for cell in record %}
+								<td>
+									{{ cell|default_if_none:'—' }}
+								</td>
+							{% endfor %}
+						</tr>
+					{% empty %}
+						<tr>
+							<td colspan="{{ headers|length }}">
+								По выбранным условиям публикаций нет.
+							</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	{% endif %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% if fulltext.local or fulltext.external or fulltext.source %}
+	<section class="paper article-text">
+		<h2>Полный текст</h2>
+		{% if fulltext.local %}
+			<a class="primary" href="{% url 'read_pdf' record_key %}" target="_blank" rel="noopener">
+				Читать PDF
+			</a>
+			·
+			<a href="{% url 'read_pdf' record_key %}?download=1">Скачать PDF</a>
+		{% elif fulltext.external %}
+			<a href="{{ fulltext.external }}" target="_blank" rel="noopener noreferrer">
+				Открыть файл у источника
+			</a>
+		{% endif %}
+		{% if fulltext.credit %}
+			<p>
+				{{ fulltext.credit.authors }} · {{ fulltext.credit.year }} ·
+				<a href="{{ fulltext.credit.url }}" target="_blank" rel="noopener">
+					Оригинал у издателя
+				</a>
+				·
+				<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">
+					CC BY 4.0
+				</a>
+			</p>
+		{% elif fulltext.source %}
+			<p>
+				<a href="{{ fulltext.source }}" target="_blank" rel="noopener noreferrer">
+					Страница публикации
+				</a>
+			</p>
+		{% endif %}
+	</section>
+{% endif %}

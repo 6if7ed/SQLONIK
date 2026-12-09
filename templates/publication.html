@@ -1,0 +1,185 @@
+{% extends 'page.html' %}
+{% block content %}
+	<p>
+		Заполните публикацию на одной странице. Необязательные разделы можно оставить пустыми. Поля со звёздочкой обязательны.
+	</p>
+	<form
+		method="post"
+		enctype="multipart/form-data"
+		class="record-form publication-form"
+		data-publication-form
+	>
+		{% csrf_token %}
+		<input type="hidden" name="publication_bundle" value="1">
+		{% if form.errors or bibliography.errors %}
+			<p class="errorlist" role="alert">Проверьте отмеченные поля. Запись не сохранена.</p>
+		{% endif %}
+		{{ form.non_field_errors }}
+		{% if conflict %}
+			<fieldset role="alert" id="save-conflict">
+				<legend>Конфликт сохранения</legend>
+				<p>
+					Обычная кнопка сохранения не заменяет чужие изменения. Здесь можно явно выбрать свой вариант. Он заменит перечисленные ниже данные в базе, включая связанные записи. Перед подтверждением можно исправить поля формы.
+				</p>
+				<details>
+					<summary>
+						Сравнить текущую запись и мой вариант
+					</summary>
+					<div class="table-wrap">
+						<table>
+							<thead>
+								<tr>
+									<th>
+										Раздел
+									</th>
+									<th>
+										Сейчас в базе
+									</th>
+									<th>
+										Мой вариант
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								{% for label,current,proposed in conflict.comparisons %}
+									<tr>
+										<th>
+											{{ label }}
+										</th>
+										<td>
+											{{ current|linebreaksbr }}
+										</td>
+										<td>
+											{{ proposed|linebreaksbr }}
+										</td>
+									</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+					</div>
+				</details>
+				<input type="hidden" name="conflict_version" value="{{ conflict.version }}">
+				<p>
+					<label>
+						<input type="checkbox" name="confirm_replace">
+						Подтверждаю замену текущих данных моим вариантом
+					</label>
+				</p>
+				<button type="submit" name="resolve_conflict" value="replace">
+					Сохранить мой вариант вместо текущего
+				</button>
+				<p>
+					Если запись снова изменится, потребуется новое сравнение и подтверждение. До успешного сохранения не закрывайте эту страницу.
+				</p>
+			</fieldset>
+		{% endif %}
+		<fieldset>
+			<legend>Основные сведения</legend>
+			{% for field in form %}
+				{% if field.name != 'authors' %}
+					{% if field.is_hidden %}
+						{{ field }}{{ field.errors }}
+					{% else %}
+						<div class="field">
+							<label for="{{ field.id_for_label }}">
+								{{ field.label }}
+								{% if field.field.required %}
+									*
+								{% endif %}
+							</label>
+							{{ field }}
+							{% if field.help_text %}
+								<small>
+									{{ field.help_text }}
+								</small>
+							{% endif %}
+							{{ field.errors }}
+						</div>
+					{% endif %}
+				{% endif %}
+			{% endfor %}
+		</fieldset>
+		<fieldset>
+			<legend>Полный текст</legend>
+			<label for="article-pdf">PDF статьи · до 12 МБ</label>
+			<input id="article-pdf" name="article_pdf" type="file" accept=".pdf,application/pdf">
+			{% if has_pdf %}
+				<p>
+					<a href="{% url 'read_pdf' record_key %}" target="_blank" rel="noopener">
+						Открыть текущий PDF
+					</a>
+					. Новый файл заменит его при сохранении публикации.
+				</p>
+			{% endif %}
+			{% if reselect_pdf %}
+				<p role="alert">
+					Перед повторным сохранением выберите PDF ещё раз.
+				</p>
+			{% endif %}
+		</fieldset>
+		<fieldset>
+			<legend>Авторы *</legend>
+			{{ form.authors }}{{ form.authors.errors }}
+			<p>
+				Найдите человека по ФИО или ID. Стрелки меняют порядок авторов. Одинаковые ФИО — разные записи с разными ID.
+			</p>
+			<label for="author-search">Найти автора</label>
+			<input id="author-search" type="search" autocomplete="off" placeholder="Фамилия, имя или ID">
+			<div id="author-results" class="lookup-results" aria-live="polite">
+			</div>
+			<button type="button" id="create-author">
+				Добавить нового автора здесь
+			</button>
+			<ol id="selected-authors">
+			</ol>
+			{{ author_info|json_script:'author-info' }}
+		</fieldset>
+		<details open>
+			<summary>Язык и библиографическое описание</summary>
+			{% include 'fields.html' with fields=bibliography %}
+		</details>
+		{% for section in sections %}
+			<details
+				data-section="{{ section.table }}"
+				{% if section.formset.total_form_count or section.formset.errors or section.formset.non_form_errors %}open{% endif %}
+			>
+				<summary>
+					{{ section.title }}
+					<span data-row-count>
+						({{ section.formset.total_form_count }})
+					</span>
+				</summary>
+				<p>{{ section.help }}</p>
+				{{ section.formset.management_form }}{{ section.formset.non_form_errors }}
+				<div data-rows>
+					{% for row_form in section.formset %}
+						<fieldset data-related-row>
+							<legend>
+								Запись {{ forloop.counter }}
+							</legend>
+							{% include 'fields.html' with fields=row_form %}
+						</fieldset>
+					{% endfor %}
+				</div>
+				<template data-row-template>
+					<fieldset data-related-row>
+						<legend>Новая запись</legend>
+						{% include 'fields.html' with fields=section.formset.empty_form %}
+					</fieldset>
+				</template>
+				<button type="button" data-add-row>Добавить строку</button>
+			</details>
+		{% endfor %}
+		<div class="actions">
+			<button type="submit">Сохранить публикацию и связанные данные</button>
+			<a href="/tables/publication/">К публикациям</a>
+			{% if record_key %}
+				<a href="/tables/publication/{{ record_key }}/" target="_blank" rel="noopener">
+					Открыть актуальную запись
+				</a>
+			{% endif %}
+		</div>
+		<p data-save-status role="status">
+		</p>
+	</form>
+{% endblock %}
