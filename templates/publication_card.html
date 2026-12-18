@@ -1,0 +1,55 @@
+{% include 'fulltext.html' %}
+<div class="card-tools">
+	<a href="/tables/publication/">← К публикациям</a>
+	{% if editable %}
+		<a class="primary" href="/tables/publication/{{ record_key }}/edit/">
+			Редактировать
+		</a>
+		<a href="/tables/publication/{{ record_key }}/delete/">Удалить</a>
+	{% endif %}
+</div>
+{% if authors %}
+	<section class="paper">
+		<h2>Авторы</h2>
+		<ol class="byline">
+			{% for a in authors %}
+				<li>
+					<a href="/tables/author/{{ a.author_id }}/">
+						{{ a.last_name }} {{ a.first_name }} {{ a.middle_name|default_if_none:'' }}
+					</a>
+					<small>
+						№ {{ a.author_id }}
+						{% if a.corresponding %}
+							· ответственный автор
+						{% endif %}
+					</small>
+				</li>
+			{% endfor %}
+		</ol>
+	</section>
+{% endif %}
+<section class="paper">
+	<h2>Сведения о публикации</h2>
+	<dl>
+		{% for label,value in fields %}
+			{% if label != 'Название' and value != '—' %}
+				<dt>{{ label }}</dt>
+				<dd>{{ value|linebreaksbr }}</dd>
+			{% endif %}
+		{% endfor %}
+	</dl>
+</section>
+{% if links %}
+	<details class="paper">
+		<summary>Связанные записи</summary>
+		<ul class="related">
+			{% for name,label,query in links %}
+				<li>
+					<a href="/tables/{{ name }}/?{{ query }}">
+						{{ label }}
+					</a>
+				</li>
+			{% endfor %}
+		</ul>
+	</details>
+{% endif %}

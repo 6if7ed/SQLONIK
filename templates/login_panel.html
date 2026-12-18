@@ -1,0 +1,24 @@
+{% load static %}
+<div class="login-panel">
+	<div class="identity">
+		<img src="{% static 'slonik.gif' %}" width="240" height="185" alt="СЛОНИК">
+		<p>Система логической организации научных исследований и каталогизации</p>
+	</div>
+	<section class="signin">
+		<h1>Вход в систему</h1>
+		<form method="post" class="record-form">
+			{% csrf_token %}
+			{{ form.non_field_errors }}
+			{% for field in form %}
+				<div class="field">
+					<label for="{{ field.id_for_label }}">
+						{{ field.label }}
+					</label>
+					{{ field }}{{ field.errors }}
+				</div>
+			{% endfor %}
+			<button class="primary">Войти</button>
+		</form>
+		<p class="muted">Учётную запись выдаёт администратор.</p>
+	</section>
+</div>

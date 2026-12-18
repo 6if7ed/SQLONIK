@@ -1,0 +1,21 @@
+{% if field.is_hidden %}
+	{{ field }}{{ field.errors }}
+{% else %}
+	<div class="field">
+		<label for="{{ field.id_for_label }}">
+			{% if field.name == 'DELETE' %}
+				Убрать эту строку
+			{% else %}
+				{{ field.label }}
+			{% endif %}
+			{% if field.field.required %}
+				*
+			{% endif %}
+		</label>
+		{{ field }}
+		{% if field.help_text %}
+			<small>{{ field.help_text }}</small>
+		{% endif %}
+		{{ field.errors }}
+	</div>
+{% endif %}
